@@ -1,0 +1,5 @@
+services:
+  redis-cluster-client-demo:
+    container_name: redis-cluster-client-demo
+    build:
+      context: .

@@ -1,0 +1,93 @@
+services:
+  master0:
+    network_mode: host
+    build:
+      context: ./redisnode
+      args:
+        - REDIS_PORT=6079
+    ports:
+      - '6079:6079'
+      - '16079:16079'
+
+  replica0:
+    network_mode: host
+    build:
+      context: ./redisnode
+      args:
+        - REDIS_PORT=6080
+    depends_on:
+      - master0
+    ports:
+      - '6080:6080'
+      - '16080:16080'
+
+  master1:
+    network_mode: host
+    build:
+      context: ./redisnode
+      args:
+        - REDIS_PORT=6179
+    ports:
+      - '6179:6179'
+      - '16179:16179'
+    
+  replica1:
+    network_mode: host
+    build:
+      context: ./redisnode
+      args:
+        - REDIS_PORT=6180
+    depends_on:
+      - master1
+    ports:
+      - '6180:6180'
+      - '16180:16180'
+      
+  master2:
+    network_mode: host
+    build:
+      context: ./redisnode
+      args:
+        - REDIS_PORT=6279
+    ports:
+      - '6279:6279'
+      - '16279:16279'
+
+  replica2:
+    network_mode: host
+    build:
+      context: ./redisnode
+      args:
+        - REDIS_PORT=6280
+    depends_on:
+      - master2
+    ports:
+      - '6280:6280'
+      - '16280:16280'
+      
+  cluster-setup:
+    network_mode: host
+    build: ./cluster-setup
+    depends_on:
+      - master0
+      - master1
+      - master2
+      - replica0
+      - replica1
+      - replica2
+
+  haproxy:
+    image: haproxy:latest
+    container_name: haproxy
+    volumes:
+      - ./haproxy.conf:/usr/local/etc/haproxy/haproxy.cfg
+    ports:
+      - "6379:6379"
+    network_mode: host
+    depends_on:
+      - master0
+      - master1
+      - master2
+      - replica0
+      - replica1
+      - replica2
